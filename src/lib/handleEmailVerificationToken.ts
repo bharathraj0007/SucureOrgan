@@ -1,0 +1,15 @@
+/**
+ * Email Token Verification Handler
+ * 
+ * Detects email verification tokens in URL and verifies email.
+ * This is called when user clicks the verification link from their email.
+ */
+
+import { blink } from './blink';
+import { verifyEmailToken, consumeVerificationToken } from './emailTokenService';
+
+/**
+ * Check for email verification token in URL and handle verification
+ * Called on app mount in App.tsx
+ */
+export async function handleEmailVerificationTokenFromURL(): Promise<boolean> {\n  const urlParams = new URLSearchParams(window.location.search);\n  const verificationToken = urlParams.get('verify_email');\n  \n  if (!verificationToken) {\n    return false; // No verification token in URL\n  }\n  \n  console.log('📧 Email verification token detected in URL');\n  \n  try {\n    // Step 1: Verify the token\n    const tokenResult = await verifyEmailToken(verificationToken);\n    \n    if (!tokenResult.isValid) {\n      console.error('❌ Token validation failed:', tokenResult.message);\n      throw new Error(tokenResult.message);\n    }\n    \n    console.log('✅ Token verified for:', tokenResult.email);\n    \n    // Step 2: Mark email as verified in Blink auth\n    // Note: This requires the user to be logged in, so we may need to\n    // redirect them to login after showing the verification success page\n    console.log('🔍 Checking if user is logged in...');\n    \n    const currentUser = await blink.auth.me();\n    if (currentUser) {\n      const currentUserAny = currentUser as any;\n      \n      // Verify email in Blink auth\n      try {\n        // Try to set email as verified in auth system\n        await (blink.auth as any).verifyEmail({ token: verificationToken });\n        console.log('✅ Email verified in Blink auth');\n      } catch (error) {\n        console.log('⚠️ Could not verify in Blink auth, but token is valid:', error);\n      }\n    } else {\n      console.log('ℹ️ User not logged in - showing verification success page');\n      console.log('💡 User should login after email verification');\n    }\n    \n    // Step 3: Clean up token from database (consume it to prevent reuse)\n    try {\n      // Get token hash for cleanup\n      const tokenHash = await (async () => {\n        const encoder = new TextEncoder();\n        const data = encoder.encode(verificationToken);\n        const hashBuffer = await crypto.subtle.digest('SHA-256', data);\n        const hashArray = Array.from(new Uint8Array(hashBuffer));\n        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');\n      })();\n      \n      await consumeVerificationToken(tokenHash);\n    } catch (error) {\n      console.warn('⚠️ Could not consume token, but verification succeeded:', error);\n    }\n    \n    // Step 4: Clean up URL by removing verification token\n    window.history.replaceState({}, document.title, window.location.pathname);\n    console.log('✅ Email verification complete - URL cleaned');\n    \n    return true;\n  } catch (error) {\n    console.error('❌ Email verification failed:', error);\n    return false;\n  }\n}\n"

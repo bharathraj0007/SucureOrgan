@@ -1,0 +1,62 @@
+[
+  {
+    "table": "users",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "donors",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "recipients",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "organ_matches",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "messages",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "notifications",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "audit_logs",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "email_verification_tokens",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "magic_link_tokens",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  },
+  {
+    "table": "password_reset_tokens",
+    "exported": 0,
+    "imported": 0,
+    "status": "empty"
+  }
+]
